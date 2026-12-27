@@ -2,7 +2,7 @@ import https from 'node:https';
 
 export default function handler(req, res) {
   const path = req.url.replace(/^\/sb/, '');
-  const host = 'yvifyllreysihmriyeuv' + '.supabase.co';
+ const host = 'yvlfyllxeysihmrlyeuv' + '.supabase.co';
   const headers = {};
   for (const [k, v] of Object.entries(req.headers)) {
     if (['apikey', 'authorization', 'content-type', 'x-client-info'].includes(k.toLowerCase())) {
