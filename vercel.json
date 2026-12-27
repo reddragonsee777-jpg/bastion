@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/sb/:path*",
-      "destination": "https://yvifyllreysihmriyeuv.supabase.co/:path*"
+      "destination": "/api/sb"
     }
   ]
 }
