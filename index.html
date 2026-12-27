@@ -12,7 +12,10 @@
     .nav-wrap { max-width:1100px; margin:0 auto; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
     .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:2px; font-size:1.25rem; text-transform:uppercase; }
     .brand img { width:42px; height:42px; object-fit:contain; border-radius:6px; }
-    nav { display:flex; gap:8px; flex-wrap:wrap; }
+    .auth-pill { display:flex; align-items:center; gap:8px; font-size:.8rem; color:var(--stl); background:var(--card); border:1px solid var(--brd); padding:6px 12px; border-radius:20px; }
+    .dot { width:10px; height:10px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444; transition:.2s; }
+    .dot.online { background:#22c55e; box-shadow:0 0 8px #22c55e; }
+    nav { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     nav button { background:transparent; border:1px solid transparent; color:var(--stl); padding:8px 14px; cursor:pointer; font-weight:600; text-transform:uppercase; font-size:.85rem; letter-spacing:1px; border-radius:4px; }
     nav button:hover, nav button.active { color:#fff; border-color:var(--acc); background:rgba(158,42,34,.15); }
     main { max-width:1100px; margin:0 auto; padding:40px 20px; }
@@ -51,6 +54,7 @@
         <button id="btn-info" class="active" onclick="showTab('info')">Инфа о Бастионе</button>
         <button id="btn-apply" onclick="showTab('apply')">Подать заявку</button>
         <button id="btn-cabinet" onclick="showTab('cabinet')">Личный кабинет</button>
+        <div class="auth-pill"><span id="statusDot" class="dot"></span><span id="statusText">Не авторизован</span></div>
       </nav>
     </div>
   </header>
@@ -58,34 +62,15 @@
   <main>
     <section id="info" class="section active">
       <div class="hero">
-        <div class="hero-chevron">
-          <img src="bastion.png" alt="Шеврон Бастион" onerror="this.style.display='none'" />
-        </div>
+        <div class="hero-chevron"><img src="bastion.png" alt="Шеврон Бастион" onerror="this.style.display='none'" /></div>
         <h1>БАСТИОН</h1>
         <p class="subtitle">Дисциплина. Порядок. Оборона периметра. Официальный информационный узел и центр рекрутинга.</p>
         <button class="btn-primary" style="width:auto;" onclick="showTab('apply')">Вступить в ряды</button>
       </div>
       <div class="grid">
-        <div class="card">
-          <h3>Кто мы</h3>
-          <p>«Бастион» — военизированное формирование, обеспечивающее контроль ключевых секторов, защиту союзников и выполнение тактических операций.</p>
-        </div>
-        <div class="card">
-          <h3>Базовый устав</h3>
-          <ul>
-            <li>Беспрекословное соблюдение субординации и приказов командиров.</li>
-            <li>Запрет на раскрытие внутренней информации посторонним лицам.</li>
-            <li>Взаимовыручка и готовность прикрыть бойца на задании.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Требования к кандидатам</h3>
-          <ul>
-            <li>Адекватность, стрессоустойчивость и работа в команде.</li>
-            <li>Наличие исправного микрофона и связи в Discord.</li>
-            <li>Готовность пройти курс молодого бойца.</li>
-          </ul>
-        </div>
+        <div class="card"><h3>Кто мы</h3><p>«Бастион» — военизированное формирование, обеспечивающее контроль ключевых секторов, защиту союзников и выполнение тактических операций.</p></div>
+        <div class="card"><h3>Базовый устав</h3><ul><li>Беспрекословное соблюдение субординации и приказов командиров.</li><li>Запрет на раскрытие внутренней информации посторонним лицам.</li><li>Взаимовыручка и готовность прикрыть бойца на задании.</li></ul></div>
+        <div class="card"><h3>Требования к кандидатам</h3><ul><li>Адекватность, стрессоустойчивость и работа в команде.</li><li>Наличие исправного микрофона и связи в Discord.</li><li>Готовность пройти курс молодого бойца.</li></ul></div>
       </div>
     </section>
 
@@ -116,7 +101,6 @@
           </form>
           <p id="loginMsg" class="msg"></p>
         </div>
-
         <div class="card">
           <h2>Регистрация бойца</h2>
           <p style="margin-bottom:14px;">Впервые на портале? Создайте новый аккаунт.</p>
@@ -153,81 +137,77 @@
 
   <script>
     let sb = null, currentUser = null;
-    // Если подключишь Cloudflare Worker для обхода блокировок без VPN, впиши его адрес сюда:
-    const PROXY_URL = "";
-
     function showTab(id) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      const b = document.getElementById('btn-' + id);
-      if (b) b.classList.add('active');
-    }
-    const s = document.createElement('script');
-    s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
-    s.onload = () => {
-    const dbUrl = window.location.origin + '/sb';
-      sb = window.supabase.createClient(dbUrl, 'sb_publishable_-UTtCm6TMB7SsvMY60MQUg_oaZVl2w2');
-      checkSession();
-    };
-    document.body.appendChild(s);
-
-    async function doLogin(e) {
-      e.preventDefault();
-      const msg = document.getElementById('loginMsg');
-      if (!sb) { msg.textContent = 'Загрузка...'; return; }
-      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPass').value });
-      if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
-      msg.textContent = ''; checkSession();
-    }
-
-    async function doSignup(e) {
-      e.preventDefault();
-      const msg = document.getElementById('regMsg');
-      if (!sb) { msg.textContent = 'Загрузка...'; return; }
-      const { error } = await sb.auth.signUp({ email: document.getElementById('regEmail').value, password: document.getElementById('regPass').value });
-      if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
-      msg.style.color = '#4ade80'; msg.textContent = 'Аккаунт создан!'; checkSession();
-    }
-
-    async function logoutUser() { if (sb) { await sb.auth.signOut(); currentUser = null; checkSession(); } }
-
-    async function checkSession() {
-      if (!sb) return;
-      const { data: { session } } = await sb.auth.getSession();
-      currentUser = session?.user || null;
-      document.getElementById('authBox').style.display = currentUser ? 'none' : 'grid';
-      document.getElementById('profileBox').style.display = currentUser ? 'block' : 'none';
-      if (currentUser) {
-        document.getElementById('profEmail').textContent = currentUser.email;
-        document.getElementById('applyHint').textContent = 'Вы авторизованы. Заполните анкету:';
-        const { data: apps } = await sb.from('applications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1);
-        if (apps && apps[0]) {
-          document.getElementById('profName').textContent = apps[0].nick;
-          document.getElementById('profDiscord').textContent = apps[0].discord;
-          document.getElementById('profRank').textContent = apps[0].rank;
-          document.getElementById('profStatus').textContent = apps[0].status;
-        }
-      } else {
-        document.getElementById('applyHint').textContent = 'Сначала войдите или зарегистрируйтесь во вкладке «Личный кабинет».';
-      }
-    }
-
-    async function submitApplication(e) {
-      e.preventDefault();
-      const res = document.getElementById('applyResult');
-      if (!sb || !currentUser) { res.style.color = '#f87171'; res.textContent = 'Сначала войдите в Личном кабинете!'; return; }
-      const { error } = await sb.from('applications').insert([{
-        user_id: currentUser.id,
-        nick: document.getElementById('appNick').value,
-        discord: document.getElementById('appDiscord').value,
-        age: parseInt(document.getElementById('appAge').value, 10),
-        reason: document.getElementById('appReason').value
-      }]);
-      if (error) { res.style.color = '#f87171'; res.textContent = 'Ошибка: ' + error.message; return; }
-      res.style.color = '#4ade80'; res.textContent = 'Заявка отправлена в базу!';
-      e.target.reset(); checkSession();
-    }
-  </script>
-</body>
-</html>
+document.getElementById(id).classList.add('active');
+const b = document.getElementById('btn-' + id);
+if (b) b.classList.add('active');
+}
+const s = document.createElement('script');
+s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
+s.onload = () => {
+sb = window.supabase.createClient(window.location.origin + '/sb', 'sb_publishable_-UTtCm6TMB7SsvMY60MQUg_oaZVl2w2');
+checkSession();
+};
+document.body.appendChild(s);
+async function doLogin(e) {
+e.preventDefault();
+const msg = document.getElementById('loginMsg');
+if (!sb) return;
+msg.style.color = '#9ca3af'; msg.textContent = 'Вход...';
+const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPass').value });
+if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
+msg.textContent = ''; checkSession();
+}
+async function doSignup(e) {
+e.preventDefault();
+const msg = document.getElementById('regMsg');
+if (!sb) return;
+msg.style.color = '#9ca3af'; msg.textContent = 'Создание...';
+const { error } = await sb.auth.signUp({ email: document.getElementById('regEmail').value, password: document.getElementById('regPass').value });
+if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
+msg.style.color = '#4ade80'; msg.textContent = 'Аккаунт создан!'; checkSession();
+}
+async function logoutUser() { if (sb) { await sb.auth.signOut(); currentUser = null; checkSession(); } }
+async function checkSession() {
+if (!sb) return;
+const { data: { session } } = await sb.auth.getSession();
+currentUser = session?.user || null;
+const dot = document.getElementById('statusDot');
+const txt = document.getElementById('statusText');
+document.getElementById('authBox').style.display = currentUser ? 'none' : 'grid';
+document.getElementById('profileBox').style.display = currentUser ? 'block' : 'none';
+if (currentUser) {
+dot.classList.add('online');
+txt.textContent = currentUser.email;
+document.getElementById('profEmail').textContent = currentUser.email;
+document.getElementById('applyHint').textContent = 'Вы авторизованы. Заполните анкету:';
+const { data: apps } = await sb.from('applications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1);
+if (apps && apps[0]) {
+document.getElementById('profName').textContent = apps[0].nick;
+document.getElementById('profDiscord').textContent = apps[0].discord;
+document.getElementById('profRank').textContent = apps[0].rank;
+document.getElementById('profStatus').textContent = apps[0].status;
+}
+} else {
+dot.classList.remove('online');
+txt.textContent = 'Не авторизован';
+document.getElementById('applyHint').textContent = 'Сначала войдите или зарегистрируйтесь во вкладке «Личный кабинет».';
+}
+}
+async function submitApplication(e) {
+e.preventDefault();
+const res = document.getElementById('applyResult');
+if (!sb || !currentUser) { res.style.color = '#f87171'; res.textContent = 'Сначала войдите в Личном кабинете!'; return; }
+const { error } = await sb.from('applications').insert([{
+user_id: currentUser.id,
+nick: document.getElementById('appNick').value,
+discord: document.getElementById('appDiscord').value,
+age: parseInt(document.getElementById('appAge').value, 10),
+reason: document.getElementById('appReason').value
+}]);
+if (error) { res.style.color = '#f87171'; res.textContent = 'Ошибка: ' + error.message; return; }
+res.style.color = '#4ade80'; res.textContent = 'Заявка отправлена в базу!';
+e.target.reset(); checkSession();
+}
