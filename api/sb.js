@@ -1,11 +1,15 @@
 import https from 'node:https';
 
 export default function handler(req, res) {
-  const path = req.url.replace(/^\/sb/, '');
- const host = 'yvlfyllxeysihmrlyeuv' + '.supabase.co';
+  const urlObj = new URL(req.url, 'http://localhost');
+  urlObj.searchParams.delete('path');
+  const cleanSearch = urlObj.searchParams.toString();
+  const path = urlObj.pathname.replace(/^\/sb/, '') + (cleanSearch ? '?' + cleanSearch : '');
+
+  const host = 'yvlfyllxeysihmrlyeuv' + '.supabase.co';
   const headers = {};
   for (const [k, v] of Object.entries(req.headers)) {
-    if (['apikey', 'authorization', 'content-type', 'x-client-info'].includes(k.toLowerCase())) {
+    if (['apikey', 'authorization', 'content-type', 'x-client-info', 'prefer', 'accept'].includes(k.toLowerCase())) {
       headers[k] = v;
     }
   }
