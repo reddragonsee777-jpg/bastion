@@ -163,76 +163,71 @@
       const b = document.getElementById('btn-' + id);
       if (b) b.classList.add('active');
     }
-
     const s = document.createElement('script');
-s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
-s.onload = () => {
-const dbUrl = PROXY_URL || ('https://' + 'yvifyllreysihmriyeuv' + '.supabase.co');
-const dbKey = 'sb_publishable_-UTtCm6TMB7SsvMY60MQUg_oaZVl2w2';
-sb = window.supabase.createClient(dbUrl, dbKey);
-checkSession();
-};
-document.body.appendChild(s);
-async function doLogin(e) {
-e.preventDefault();
-const msg = document.getElementById('loginMsg');
-if (!sb) { msg.textContent = 'Загрузка базы...'; return; }
-msg.style.color = '#9ca3af'; msg.textContent = 'Вход...';
-const { error } = await sb.auth.signInWithPassword({
-email: document.getElementById('loginEmail').value,
-password: document.getElementById('loginPass').value
-});
-if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
-msg.textContent = '';
-checkSession();
-}
-async function doSignup(e) {
-e.preventDefault();
-const msg = document.getElementById('regMsg');
-if (!sb) { msg.textContent = 'Загрузка базы...'; return; }
-msg.style.color = '#9ca3af'; msg.textContent = 'Создание аккаунта...';
-const { error } = await sb.auth.signUp({
-email: document.getElementById('regEmail').value,
-password: document.getElementById('regPass').value
-});
-if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
-msg.style.color = '#4ade80'; msg.textContent = 'Аккаунт создан!';
-checkSession();
-}
-async function logoutUser() { if (sb) { await sb.auth.signOut(); currentUser = null; checkSession(); } }
-async function checkSession() {
-if (!sb) return;
-const { data: { session } } = await sb.auth.getSession();
-currentUser = session?.user || null;
-document.getElementById('authBox').style.display = currentUser ? 'none' : 'grid';
-document.getElementById('profileBox').style.display = currentUser ? 'block' : 'none';
-if (currentUser) {
-document.getElementById('profEmail').textContent = currentUser.email;
-document.getElementById('applyHint').textContent = 'Вы авторизованы. Заполните анкету:';
-const { data: apps } = await sb.from('applications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1);
-if (apps && apps[0]) {
-document.getElementById('profName').textContent = apps[0].nick;
-document.getElementById('profDiscord').textContent = apps[0].discord;
-document.getElementById('profRank').textContent = apps[0].rank;
-document.getElementById('profStatus').textContent = apps[0].status;
-}
-} else {
-document.getElementById('applyHint').textContent = 'Сначала войдите или зарегистрируйтесь во вкладке «Личный кабинет».';
-}
-}
-async function submitApplication(e) {
-e.preventDefault();
-const res = document.getElementById('applyResult');
-if (!sb || !currentUser) { res.style.color = '#f87171'; res.textContent = 'Сначала войдите в Личном кабинете!'; return; }
-const { error } = await sb.from('applications').insert([{
-user_id: currentUser.id,
-nick: document.getElementById('appNick').value,
-discord: document.getElementById('appDiscord').value,
-age: parseInt(document.getElementById('appAge').value, 10),
-reason: document.getElementById('appReason').value
-}]);
-if (error) { res.style.color = '#f87171'; res.textContent = 'Ошибка: ' + error.message; return; }
-res.style.color = '#4ade80'; res.textContent = 'Заявка отправлена в базу!';
-e.target.reset();
-checkSession();
-}
+    s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
+    s.onload = () => {
+      const dbUrl = PROXY_URL || ('https://' + 'yvifyllreysihmriyeuv' + '.supabase.co');
+      sb = window.supabase.createClient(dbUrl, 'sb_publishable_-UTtCm6TMB7SsvMY60MQUg_oaZVl2w2');
+      checkSession();
+    };
+    document.body.appendChild(s);
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const msg = document.getElementById('loginMsg');
+      if (!sb) { msg.textContent = 'Загрузка...'; return; }
+      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPass').value });
+      if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
+      msg.textContent = ''; checkSession();
+    }
+
+    async function doSignup(e) {
+      e.preventDefault();
+      const msg = document.getElementById('regMsg');
+      if (!sb) { msg.textContent = 'Загрузка...'; return; }
+      const { error } = await sb.auth.signUp({ email: document.getElementById('regEmail').value, password: document.getElementById('regPass').value });
+      if (error) { msg.style.color = '#f87171'; msg.textContent = 'Ошибка: ' + error.message; return; }
+      msg.style.color = '#4ade80'; msg.textContent = 'Аккаунт создан!'; checkSession();
+    }
+
+    async function logoutUser() { if (sb) { await sb.auth.signOut(); currentUser = null; checkSession(); } }
+
+    async function checkSession() {
+      if (!sb) return;
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      document.getElementById('authBox').style.display = currentUser ? 'none' : 'grid';
+      document.getElementById('profileBox').style.display = currentUser ? 'block' : 'none';
+      if (currentUser) {
+        document.getElementById('profEmail').textContent = currentUser.email;
+        document.getElementById('applyHint').textContent = 'Вы авторизованы. Заполните анкету:';
+        const { data: apps } = await sb.from('applications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(1);
+        if (apps && apps[0]) {
+          document.getElementById('profName').textContent = apps[0].nick;
+          document.getElementById('profDiscord').textContent = apps[0].discord;
+          document.getElementById('profRank').textContent = apps[0].rank;
+          document.getElementById('profStatus').textContent = apps[0].status;
+        }
+      } else {
+        document.getElementById('applyHint').textContent = 'Сначала войдите или зарегистрируйтесь во вкладке «Личный кабинет».';
+      }
+    }
+
+    async function submitApplication(e) {
+      e.preventDefault();
+      const res = document.getElementById('applyResult');
+      if (!sb || !currentUser) { res.style.color = '#f87171'; res.textContent = 'Сначала войдите в Личном кабинете!'; return; }
+      const { error } = await sb.from('applications').insert([{
+        user_id: currentUser.id,
+        nick: document.getElementById('appNick').value,
+        discord: document.getElementById('appDiscord').value,
+        age: parseInt(document.getElementById('appAge').value, 10),
+        reason: document.getElementById('appReason').value
+      }]);
+      if (error) { res.style.color = '#f87171'; res.textContent = 'Ошибка: ' + error.message; return; }
+      res.style.color = '#4ade80'; res.textContent = 'Заявка отправлена в базу!';
+      e.target.reset(); checkSession();
+    }
+  </script>
+</body>
+</html>
