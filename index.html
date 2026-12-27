@@ -166,7 +166,7 @@
     const s = document.createElement('script');
     s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/@supabase/supabase-js@2';
     s.onload = () => {
-      const dbUrl = PROXY_URL || ('https://' + 'yvifyllreysihmriyeuv' + '.supabase.co');
+    const dbUrl = window.location.origin + '/sb';
       sb = window.supabase.createClient(dbUrl, 'sb_publishable_-UTtCm6TMB7SsvMY60MQUg_oaZVl2w2');
       checkSession();
     };
